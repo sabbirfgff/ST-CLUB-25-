@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ST LEGEND CLUB</title>
+<style>
+:root{
+  --bg:#0f1116; --card:#0b0f18; --muted:#aeb6c4; --accent:#4f6fff; --accent2:#ff6b6b; --ok:#2ea03d;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Arial,Helvetica,sans-serif;background:var(--bg);color:#fff}
+header{background:#0b1220;padding:14px;text-align:center;font-weight:700;font-size:18px}
+main{padding:16px;padding-bottom:110px;max-width:980px;margin:0 auto}
+.card{background:var(--card);border-radius:12px;padding:14px;margin:12px 0;box-shadow:0 6px 18px rgba(0,0,0,0.6)}
+.flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{padding:10px 12px;border-radius:8px;border:none;background:var(--accent);color:#fff;cursor:pointer}
+.btn.block{display:block;width:100%}
+.input{width:100%;padding:10px;border-radius:8px;border:none;background:#08111b;color:#fff;margin-top:8px}
+.small{color:var(--muted);font-size:13px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#07101a;border-top:1px solid rgba(255,255,255,0.02);display:flex;max-width:980px;margin:0 auto}
+.nav button{flex:1;padding:12px;border:none;background:transparent;color:#bfc9d9;font-weight:600;cursor:pointer}
+.nav button.active{color:var(--accent)}
+.circle{width:18px;height:18px;border-radius:50%;display:inline-block;margin:3px;border:2px solid rgba(255,255,255,0.03)}
+.center{text-align:center}
+.tx{font-size:13px;color:#d0d7e0;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.02)}
+.note{font-size:12px;color:#94a3b8;margin-top:8px}
+.select{padding:10px;border-radius:8px;border:none;background:#08111b;color:#fff;margin-top:8px}
+@media(min-width:900px){ main{padding:24px} .nav{left:calc(50% - 490px);right:calc(50% - 490px)} }
+</style>
+</head>
+<body>
+<header id="app-header">🔥 ST™ LEGEND CLUB</header>
+
+<main>
+  <!-- HOME -->
+  <section id="home" class="section">
+    <div class="card flex" style="justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-weight:700" id="greet">Welcome,</div>
+        <div class="small" id="subg">Play & Enjoy</div>
+      </div>
+      <div class="center">
+        <div class="small" id="bal-label">Balance</div>
+        <div style="font-weight:700;font-size:18px"><span id="bal-home">0</span> Coins</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 id="quickTitle">Quick Play — Wingo</h3>
+      <p class="small" id="quickDesc">Select amount and choice in the game page</p>
+      <div class="flex" style="margin-top:8px">
+        <button class="btn" onclick="openSection('game')"><span id="btnPlay">Open Game</span></button>
+        <button class="btn" style="background:var(--ok)" onclick="claimDaily()"><span id="btnDaily">Daily +50</span></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4 id="txPreviewTitle">Recent Transactions</h4>
+      <div id="tx-preview" class="small">No transactions yet</div>
+      <div style="margin-top:8px">
+        <button class="btn" onclick="openSection('transactions')"><span id="btnViewAll">View All</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="section" style="display:none">
+    <div class="card flex" style="justify-content:space-between;align-items:center">
+      <h3 id="gameTitle">Wingo Game</h3>
+      <div class="small" id="balText">Balance: <strong id="bal-game">0</strong></div>
+    </div>
+
+    <div class="card">
+      <h4 id="betTitle">Select Bet Amount</h4>
+      <div class="flex">
+        <button class="btn" onclick="selectBet(10)">10</button>
+        <button class="btn" onclick="selectBet(50)">50</button>
+        <button class="btn" onclick="selectBet(100)">100</button>
+        <button class="btn" onclick="selectBet(200)">200</button>
+        <button class="btn" onclick="selectBet(500)">500</button>
+      </div>
+      <p class="small">Selected: <strong id="selected-bet">0</strong> Coins</p>
+    </div>
+
+    <div class="card">
+      <h4 id="chooseTitle">Choose Option</h4>
+      <div style="display:grid;gap:8px">
+        <button class="btn" onclick="placeBet('BIG')">BIG</button>
+        <button class="btn" style="background:#ffb84d" onclick="placeBet('SMALL')">SMALL</button>
+        <button class="btn" style="background:#b33131" onclick="placeBet('RED')">RED</button>
+        <button class="btn" style="background:#2ea03d" onclick="placeBet('GREEN')">GREEN</button>
+        <button class="btn" style="background:#7b2fa3" onclick="placeBet('VIOLET')">VIOLET</button>
+      </div>
+    </div>
+
+    <div class="card center">
+      <h4 id="roundTitle">Round Result</h4>
+      <div id="resultNumber" style="font-size:28px">—</div>
+      <div id="resultText" class="small">No result yet</div>
+    </div>
+
+    <div class="card">
+      <h4 id="historyTitle">Previous Results</h4>
+      <div id="history" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    </div>
+
+    <div style="margin-top:8px">
+      <button class="btn block" onclick="openSection('home')">Home</button>
+    </div>
+  </section>
+
+  <!-- WALLET -->
+  <section id="wallet" class="section" style="display:none">
+    <div class="card flex" style="justify-content:space-between">
+      <div>
+        <h3 id="walletTitle">Wallet</h3>
+        <div class="small" id="walletDesc">Coins balance and deposit / withdraw records</div>
+      </div>
+      <div class="center">
+        <div class="small">Balance</div>
+        <div style="font-weight:700;font-size:18px"><span id="bal-wallet">0</span> Coins</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4 id="depositTitle">Deposit</h4>
+      <label class="small" id="labelAmount">Amount (Coins)</label>
+      <input id="dep-amt" class="input" type="number" placeholder="e.g. 100">
+      <label class="small" id="labelMethod">Method</label>
+      <select id="dep-method" class="select">
+        <option>bKash</option>
+        <option>Nagad</option>
+      </select>
+      <div class="small" style="margin-top:8px" id="payNum">Payment Number: <strong id="pay-num">01917771168</strong></div>
+      <button class="btn block" onclick="confirmDeposit()">Confirm Add</button>
+    </div>
+
+    <div class="card">
+      <h4 id="withdrawTitle">Withdraw Request</h4>
+      <label class="small">Method</label>
+      <select id="wd-method" class="select">
+        <option>bKash</option>
+        <option>Nagad</option>
+      </select>
+      <label class="small">Your Number</label>
+      <input id="wd-number" class="input" placeholder="Enter your bKash/Nagad number">
+      <label class="small">Amount (Coins)</label>
+      <input id="wd-amt" class="input" type="number" placeholder="Amount to withdraw">
+      <button class="btn block" style="background:var(--accent2)" onclick="requestWithdraw()">Submit Withdraw Request</button>
+      <div id="wd-msg" class="small" style="display:none;margin-top:8px;color:#a8ffd1">Withdraw request saved</div>
+    </div>
+  </section>
+
+  <!-- TRANSACTIONS -->
+  <section id="transactions" class="section" style="display:none">
+    <div class="card">
+      <h3 id="txTitle">Transactions</h3>
+      <div id="tx-list">
+        <div class="small">No transactions yet</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACCOUNT -->
+  <section id="account" class="section" style="display:none">
+    <div class="card">
+      <h3 id="accountTitle">Account</h3>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-weight:700" id="acc-name">ST LEGEND</div>
+          <div class="small">User ID: <span id="acc-uid">1001</span></div>
+        </div>
+        <div class="small">Balance: <strong id="bal-acc">0</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4 id="langTitle">Language</h4>
+      <div class="flex">
+        <button class="btn" onclick="setLang('bn')">বাংলা</button>
+        <button class="btn" onclick="setLang('en')">English</button>
+        <button class="btn" onclick="setLang('ur')">اردو</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4 id="settingsTitle">Settings</h4>
+      <label class="small">Theme</label>
+      <select id="themeSel" class="select" onchange="setTheme(this.value)">
+        <option value="dark">Dark</option>
+        <option value="red">Red</option>
+        <option value="gold">Gold</option>
+      </select>
+      <div style="margin-top:10px">
+        <button class="btn block" onclick="resetAll()" style="background:#d14b4b">Reset App Data</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- NAV -->
+<div class="nav" role="navigation">
+  <button class="active" data-target="home" onclick="nav(event)">Home</button>
+  <button data-target="game" onclick="nav(event)">Game</button>
+  <button data-target="wallet" onclick="nav(event)">Wallet</button>
+  <button data-target="transactions" onclick="nav(event)">Transactions</button>
+  <button data-target="account" onclick="nav(event)">Account</button>
+</div>
+
+<script>
+/* Storage keys & defaults */
+const BAL = 'st_bal_v1';
+const TX = 'st_tx_v1';
+const UID = 'st_uid_v1';
+const NAME = 'st_name_v1';
+if(!localStorage.getItem(BAL)) localStorage.setItem(BAL,'500');
+if(!localStorage.getItem(TX)) localStorage.setItem(TX, JSON.stringify([]));
+if(!localStorage.getItem(UID)) localStorage.setItem(UID,'1001');
+if(!localStorage.getItem(NAME)) localStorage.setItem(NAME,'ST LEGEND');
+
+/* Helpers */
+function getBal(){ return Number(localStorage.getItem(BAL)||0); }
+function setBal(v){ localStorage.setItem(BAL,String(v)); updateUI(); }
+function addTx(type, desc){
+  const now = new Date().toLocaleString();
+  const t = {time:now,type,desc};
+  const list = JSON.parse(localStorage.getItem(TX) || '[]');
+  list.unshift(t);
+  localStorage.setItem(TX, JSON.stringify(list.slice(0,200)));
+  renderTxPreview();
+  renderTxList();
+}
+function updateUI(){
+  const b = getBal();
+  document.querySelectorAll('#bal-home,#bal-game,#bal-wallet,#bal-acc').forEach(e=>e.innerText = b);
+  document.getElementById('acc-uid').innerText = localStorage.getItem(UID);
+  document.getElementById('acc-name').innerText = localStorage.getItem(NAME);
+  document.getElementById('greet').innerText = localStorage.getItem(NAME);
+}
+function renderTxPreview(){
+  const list = JSON.parse(localStorage.getItem(TX) || '[]');
+  const el = document.getElementById('tx-preview');
+  if(!list.length) el.innerText = 'No transactions yet';
+  else el.innerHTML = `<div class="small">${list.slice(0,3).map(t=>`[${t.time}] ${t.type} — ${t.desc}`).join('<br>')}</div>`;
+}
+function renderTxList(){
+  const list = JSON.parse(localStorage.getItem(TX) || '[]');
+  const el = document.getElementById('tx-list');
+  if(!list.length){ el.innerHTML = '<div class="small">No transactions yet</div>'; return; }
+  el.innerHTML = list.map(t=>`<div class="tx">[${t.time}] <strong>${t.type}</strong> — ${t.desc}</div>`).join('');
+}
+
+/* Navigation */
+function openSection(id){
+  document.querySelectorAll('.section').forEach(s=>s.style.display='none');
+  document.getElementById(id).style.display='block';
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  const btn = [...document.querySelectorAll('.nav button')].find(x=>x.dataset.target===id);
+  if(btn) btn.classList.add('active');
+}
+function nav(e){ openSection(e.currentTarget.dataset.target); }
+
+/* Game logic */
+let selectedBet = 0;
+function selectBet(v){ selectedBet = v; document.getElementById('selected-bet').innerText = selectedBet; }
+function placeBet(choice){
+  if(selectedBet <= 0){ alert('Select bet amount'); return; }
+  if(getBal() < selectedBet){ alert('Not enough Coins — deposit to continue'); return; }
+  // Deduct immediately
+  setBal(getBal() - selectedBet);
+  addTx('Bet', `${selectedBet} on ${choice}`);
+  document.getElementById('resultNumber').innerText = '...';
+  document.getElementById('resultText').innerText = 'Round running...';
+  setTimeout(()=>{
+    const opts = ['BIG','SMALL','RED','GREEN','VIOLET'];
+    const result = opts[Math.floor(Math.random()*opts.length)];
+    document.getElementById('resultNumber').innerText = result;
+    if(result === choice){
+      const payout = selectedBet * 2;
+      setBal(getBal() + payout);
+      document.getElementById('resultText').innerText = `You WON! +${payout} Coins`;
+      addTx('Win', `+${payout} (on ${result})`);
+    } else {
+      document.getElementById('resultText').innerText = `You Lost (Result: ${result})`;
+      addTx('Lose', `-${selectedBet} (Result: ${result})`);
+    }
+    // history dot
+    const h = document.createElement('div'); h.className='circle';
+    if(result==='RED') h.style.background='#ff3b3b'; else if(result==='GREEN') h.style.background='#3bff4e';
+    else if(result==='VIOLET') h.style.background='#a93bff'; else if(result==='BIG') h.style.background='#3b7bfd'; else h.style.background='#ffbd3b';
+    const hist = document.getElementById('history'); hist.prepend(h);
+    while(hist.children.length > 20) hist.removeChild(hist.lastChild);
+  },900);
+}
+
+/* Deposit / Withdraw */
+function confirmDeposit(){
+  const amt = Number(document.getElementById('dep-amt').value);
+  if(!amt || amt <= 0){ alert('Enter valid amount'); return; }
+  const method = document.getElementById('dep-method').value;
+  setBal(getBal() + amt);
+  addTx('Deposit', `+${amt} via ${method}`);
+  alert(`${amt} Coins added`);
+  document.getElementById('dep-amt').value = '';
+}
+function requestWithdraw(){
+  const num = document.getElementById('wd-number').value.trim();
+  const amt = Number(document.getElementById('wd-amt').value);
+  if(!num){ alert('Enter your number'); return; }
+  if(!amt || amt <= 0){ alert('Enter valid amount'); return; }
+  if(amt > getBal()){ alert('Not enough Coins'); return; }
+  setBal(getBal() - amt);
+  addTx('Withdraw Request', `-${amt} to ${num} via ${document.getElementById('wd-method').value}`);
+  document.getElementById('wd-msg').style.display = 'block';
+  alert('Withdraw request submitted');
+  document.getElementById('wd-number').value=''; document.getElementById('wd-amt').value='';
+}
+
+/* Promotion / Daily */
+function claimDaily(){
+  const key = 'st_daily_claim_v1';
+  const today = new Date().toDateString();
+  if(localStorage.getItem(key) === today){ alert('Already claimed today'); return; }
+  setBal(getBal() + 50);
+  localStorage.setItem(key, today);
+  addTx('Daily Bonus', '+50');
+  alert('Daily +50 Coins added');
+}
+
+/* Language & UI */
+const L = {
+  en:{
+    welcome:'Welcome,', play:'Open Game', daily:'Daily +50', quick:'Select amount and play',
+    txPreview:'Recent Transactions', viewAll:'View All', balance:'Balance', deposit:'Deposit', withdraw:'Withdraw',
+    game:'Wingo Game', selectBet:'Select Bet Amount', choose:'Choose Option', round:'Round Result', prev:'Previous Results'
+  },
+  bn:{
+    welcome:'স্বাগতম —', play:'গেম খুলুন', daily:'দৈনিক +50', quick:'পরিমাণ সিলেক্ট করে খেলুন',
+    txPreview:'সাম্প্রতিক লেনদেন', viewAll:'সব দেখুন', balance:'ব্যালান্স', deposit:'ডিপোজিট', withdraw:'উইথড্র',
+    game:'উইঙ্গো গেম', selectBet:'বেট পরিমাণ নির্বাচন', choose:'বেছে নিন', round:'রাউন্ড রেজাল্ট', prev:'পূর্বের রেজাল্ট'
+  },
+  ur:{
+    welcome:'خوش آمدید،', play:'گیم کھولیں', daily:'روزانہ +50', quick:'رقم منتخب کریں اور کھیلیں',
+    txPreview:'حالیہ لین دین', viewAll:'سب دیکھیں', balance:'بیلنس', deposit:'جمع', withdraw:'نکالیں',
+    game:'ونگو گیم', selectBet:'بیٹ رقم منتخب کریں', choose:'انتخاب کریں', round:'راؤنڈ نتیجہ', prev:'پچھلے نتائج'
+  }
+};
+let currentLang = 'en';
+function setLang(lang){
+  currentLang = lang;
+  const t = L[lang];
+  document.getElementById('greet').innerText = t.welcome;
+  document.getElementById('btnPlay').innerText = t.play;
+  document.getElementById('btnDaily').innerText = t.daily;
+  document.getElementById('quickDesc').innerText = t.quick;
+  document.getElementById('txPreviewTitle').innerText = t.txPreview;
+  document.getElementById('btnViewAll').innerText = t.viewAll;
+  document.getElementById('bal-label').innerText = t.balance;
+  document.getElementById('depositTitle').innerText = t.deposit;
+  document.getElementById('withdrawTitle').innerText = t.withdraw;
+  document.getElementById('gameTitle').innerText = t.game;
+  document.getElementById('betTitle').innerText = t.selectBet;
+  document.getElementById('chooseTitle').innerText = t.choose;
+  document.getElementById('roundTitle').innerText = t.round;
+  document.getElementById('historyTitle').innerText = t.prev;
+}
+
+/* Theme */
+function setTheme(t){
+  if(t==='red'){ document.documentElement.style.setProperty('--accent','#ff6b6b'); }
+  else if(t==='gold'){ document.documentElement.style.setProperty('--accent','#d4af37'); }
+  else { document.documentElement.style.setProperty('--accent','#4f6fff'); }
+}
+
+/* Reset */
+function resetAll(){ if(!confirm('Reset app data?')) return; localStorage.setItem(BAL,'500'); localStorage.setItem(TX,'[]'); updateUI(); renderTxList(); alert('Data reset'); }
+
+/* Init */
+updateUI(); renderTxPreview(); renderTxList();
+(function addInitialHistory(){
+  const hist=document.getElementById('history');
+  if(!hist) return;
+  if(hist.children.length) return;
+  const sample=['RED','GREEN','VIOLET','BIG','SMALL'];
+  for(let i=0;i<5;i++){ const c=document.createElement('div'); c.className='circle'; const r=sample[Math.floor(Math.random()*sample.length)]; if(r==='RED')c.style.background='#ff3b3b'; else if(r==='GREEN')c.style.background='#3bff4e'; else if(r==='VIOLET')c.style.background='#a93bff'; else if(r==='BIG')c.style.background='#3b7bfd'; else c.style.background='#ffbd3b'; hist.appendChild(c); }
+})();
+</script>
+</body>
+</html>
